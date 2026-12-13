@@ -1,0 +1,23 @@
+{
+  "name": "autonexus-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@autonexus/web",
+    "dev:api": "npm run dev --workspace=@autonexus/api",
+    "build": "npm run build --workspace=@autonexus/web",
+    "start:api": "npm run start --workspace=@autonexus/api"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}

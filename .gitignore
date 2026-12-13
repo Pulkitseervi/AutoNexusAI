@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+
+# Logs and operating system files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Supabase local CLI state
+supabase/.temp/
+supabase/.branches/
+
+# Private database backups
+/backup_before_customers_vehicles.sql
+/backup_data.sql
+/backup_schema.sql
+/backup_schema_test.sql
