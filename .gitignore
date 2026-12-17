@@ -4,11 +4,14 @@ node_modules/
 dist/
 **/dist/
 coverage/
+**/__pycache__/
+*.py[cod]
 
 # Environment files and local secrets
 .env
 .env.*
 !.env.example
+!.env.worker.example
 
 # Logs and operating system files
 *.log

@@ -13,6 +13,8 @@ const CustomersPage = lazy(() => import("./pages/CustomersPage.jsx"));
 const CustomerDetailsPage = lazy(() => import("./pages/CustomerDetailsPage.jsx"));
 const VehiclesPage = lazy(() => import("./pages/VehiclesPage.jsx"));
 const VehicleDetailsPage = lazy(() => import("./pages/VehicleDetailsPage.jsx"));
+const FinancialPage = lazy(() => import("./pages/FinancialPage.jsx"));
+const DocumentScannerPage = lazy(() => import("./pages/DocumentScannerPage.jsx"));
 
 function PageLoading() {
   return <div className="mx-auto max-w-5xl"><LoadingState label="Loading workspace" /></div>;
@@ -34,6 +36,8 @@ export default function App() {
               <Route path="/customers/:customerId" element={<Suspense fallback={<PageLoading />}><CustomerDetailsPage /></Suspense>} />
               <Route path="/vehicles" element={<Suspense fallback={<PageLoading />}><VehiclesPage /></Suspense>} />
               <Route path="/vehicles/:vehicleId" element={<Suspense fallback={<PageLoading />}><VehicleDetailsPage /></Suspense>} />
+              <Route path="/financials" element={<Suspense fallback={<PageLoading />}><FinancialPage /></Suspense>} />
+              <Route path="/document-scanner" element={<Suspense fallback={<PageLoading />}><DocumentScannerPage /></Suspense>} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

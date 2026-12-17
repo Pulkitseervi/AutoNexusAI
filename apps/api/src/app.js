@@ -3,12 +3,12 @@ import { API_HEALTH_ENDPOINT } from "@autonexus/shared";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundHandler } from "./middleware/notFound.js";
 import { requireAuth } from "./middleware/requireAuth.js";
-import { requirePermission } from "./middleware/requirePermission.js";
 import analyticsRoutes from "./modules/analytics/analytics.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import { customerRoutes, vehicleRoutes } from "./modules/customers-vehicles/customers-vehicles.routes.js";
 import healthRoutes from "./modules/health/health.routes.js";
 import inventoryRoutes from "./modules/inventory/inventory.routes.js";
+import financialRoutes from "./modules/financial/financial.routes.js";
 import serviceRoutes from "./modules/services/services.routes.js";
 
 const app = express();
@@ -22,9 +22,7 @@ app.use("/api/customers", requireAuth, customerRoutes);
 app.use("/api/vehicles", requireAuth, vehicleRoutes);
 app.use("/api/inventory", requireAuth, inventoryRoutes);
 app.use("/api/services", requireAuth, serviceRoutes);
-// Reserve a deny-by-default financial namespace. No financial endpoints are
-// implemented yet; future routes mounted below this guard require Admin access.
-app.use("/api/financial", requireAuth, requirePermission("financial.profit.read"));
+app.use("/api/financial", requireAuth, financialRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

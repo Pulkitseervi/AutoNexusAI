@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import { useAuth } from "../features/auth/AuthProvider.jsx";
 import { apiRequest } from "../lib/api.js";
+import { Link } from "react-router";
 import { Button, EmptyState, Notice, Spinner, StatusBadge, formatDate } from "../components/ui.jsx";
 
 const statusColors = { completed: "#C62828", pending: "#D99A18", cancelled: "#667085" };
@@ -78,26 +79,18 @@ function ChartEmpty({ title, description }) {
   return <div className="px-5 py-8"><EmptyState title={title} description={description} /></div>;
 }
 
-function FinancialUnavailable() {
+function FinancialLink() {
   return (
     <section aria-labelledby="financial-title" className="overflow-hidden rounded-2xl border border-charcoal bg-charcoal text-white">
       <div className="flex flex-col gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Admin only</p>
-          <h2 className="mt-1 text-sm font-semibold" id="financial-title">Financial overview</h2>
+          <h2 className="mt-1 text-sm font-semibold" id="financial-title">Financial intelligence</h2>
         </div>
-        <span className="w-fit rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-white/65">Awaiting verified finance data</span>
-      </div>
-      <div className="grid gap-px bg-white/10 sm:grid-cols-3">
-        {["Total revenue", "Total expenses", "Profit"].map((label) => (
-          <div className="bg-charcoal px-5 py-5 sm:px-6" key={label}>
-            <p className="text-xs font-medium text-white/55">{label}</p>
-            <p className="mt-3 text-xl font-semibold text-white/55">Unavailable</p>
-          </div>
-        ))}
+        <Link className="w-fit rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-charcoal hover:bg-neutral-canvas" to="/financials">Open financial dashboard</Link>
       </div>
       <p className="px-5 py-3 text-xs leading-5 text-white/55 sm:px-6">
-        No auditable revenue or expense ledger is connected. Part selling prices and stock costs do not define completed sales or expenses, so profit is not estimated.
+        Review validated sales, purchase costs, inventory costing, payments, expenses and financial history.
       </p>
     </section>
   );
@@ -105,8 +98,7 @@ function FinancialUnavailable() {
 
 export default function DashboardPage() {
   const { permissions, profile } = useAuth();
-  const canViewFinancials = ["financial.revenue.read", "financial.expenses.read", "financial.profit.read"]
-    .some((permission) => permissions.includes(permission));
+  const canViewFinancials = profile?.role?.key === "admin" && permissions.includes("financial.reports.admin");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -138,7 +130,7 @@ export default function DashboardPage() {
     { name: "Low stock", value: data.inventory.lowStock, key: "low" },
     { name: "Out of stock", value: data.inventory.outOfStock, key: "out" },
   ].filter((item) => item.value > 0) : [], [data]);
-  const isEmployee = permissions.includes("service_records.create") && !canViewFinancials;
+  const isEmployee = profile?.role?.key === "employee";
 
   const adminMetrics = data ? [
     { label: "Total service records", value: number(data.services.total), detail: "All recorded statuses", tone: "dark" },
@@ -299,7 +291,7 @@ export default function DashboardPage() {
           </Panel>
         </section>
 
-        {canViewFinancials ? <FinancialUnavailable /> : null}
+        {canViewFinancials ? <FinancialLink /> : null}
         <p className="text-right text-[11px] text-neutral-muted">Operational analytics only · Counts reflect current access-filtered records.</p>
       </> : null}
     </div>

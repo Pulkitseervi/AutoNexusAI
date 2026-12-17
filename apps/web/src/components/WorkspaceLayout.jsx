@@ -9,6 +9,8 @@ const navigation = [
   { to: "/services", label: "Services", marker: "S" },
   { to: "/customers", label: "Customers", marker: "C" },
   { to: "/vehicles", label: "Vehicles", marker: "V" },
+  { to: "/document-scanner", label: "Document Scanner", marker: "AI", permissions: ["financial.upload.create"] },
+  { to: "/financials", label: "Financials", marker: "F", permissions: ["financial.revenue.read", "financial.reports.admin"] },
   { label: "Employees", marker: "E", comingSoon: true },
   { label: "Reports", marker: "R", comingSoon: true },
   { label: "Settings", marker: "⚙", comingSoon: true },
@@ -40,7 +42,7 @@ function NavigationEntry({ item, compact = false }) {
 }
 
 export default function WorkspaceLayout() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, permissions, signOut } = useAuth();
   const [signOutError, setSignOutError] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -84,7 +86,7 @@ export default function WorkspaceLayout() {
         <aside className="sticky top-[72px] hidden h-[calc(100vh-72px)] w-64 shrink-0 flex-col border-r border-neutral-border bg-white px-4 py-6 lg:flex">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-muted">Workspace</p>
           <nav aria-label="Main navigation" className="space-y-1">
-            {navigation.map((item) => <NavigationEntry item={item} key={item.label} />)}
+            {navigation.filter((item) => !item.permissions || item.permissions.some((permission) => permissions.includes(permission))).map((item) => <NavigationEntry item={item} key={item.label} />)}
           </nav>
           <div className="mt-auto rounded-2xl bg-neutral-canvas p-4">
             <p className="text-xs font-semibold text-charcoal">Operations, in view</p>
@@ -94,7 +96,7 @@ export default function WorkspaceLayout() {
 
         <div className="min-w-0 flex-1">
           <nav aria-label="Main navigation" className="flex gap-1 overflow-x-auto border-b border-neutral-border bg-white px-3 py-2 lg:hidden">
-            {navigation.map((item) => <NavigationEntry compact item={item} key={item.label} />)}
+            {navigation.filter((item) => !item.permissions || item.permissions.some((permission) => permissions.includes(permission))).map((item) => <NavigationEntry compact item={item} key={item.label} />)}
           </nav>
           <main className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
             {signOutError ? <Notice className="mb-6" tone="error">{signOutError}</Notice> : null}

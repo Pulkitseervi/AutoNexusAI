@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { useAuth } from "../features/auth/AuthProvider.jsx";
 import { apiRequest } from "../lib/api.js";
 import { completeOperation, operationKeyFor } from "../lib/operations.js";
@@ -362,6 +363,17 @@ export default function ServicesPage() {
       </Notice> : null}
       {actionError ? <Notice tone="error">{actionError}</Notice> : null}
       {loadError ? <Notice tone="error">{loadError} <button className="ml-2 font-semibold underline" onClick={loadData} type="button">Try again</button></Notice> : null}
+
+      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-neutral-border bg-white p-5 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-sm font-semibold text-charcoal">Job cards and service revenue</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-neutral-muted">Scan a job-card PDF or workshop Excel report for extraction review, or enter its verified revenue through the financial workflow. Operational service records remain separate from posted financial transactions.</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {permissions.includes("financial.upload.create") ? <Link className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-red px-4 py-2 text-sm font-semibold text-white" to="/document-scanner?source=services">Scan job card / report</Link> : null}
+          {permissions.includes("financial.revenue.create") ? <Link className="inline-flex min-h-10 items-center justify-center rounded-xl border border-neutral-border px-4 py-2 text-sm font-semibold text-charcoal" to="/financials?entry=service">Enter service revenue</Link> : null}
+        </div>
+      </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[["All records", services.length], ["Draft", serviceCounts.draft ?? 0], ["Confirmed", serviceCounts.confirmed ?? 0], ["Cancelled", serviceCounts.cancelled ?? 0]].map(([label, value], index) => (

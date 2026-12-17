@@ -1,8 +1,8 @@
 # AutoNexus AI
 
-AutoNexus AI is an independent automotive business intelligence platform for two-wheeler service centres. This repository contains a React web app, an Express API, Supabase Authentication, PostgreSQL role-based authorization, and the first inventory and service APIs.
+AutoNexus AI is an independent automotive business intelligence platform for two-wheeler service centres. This repository contains a React web app, an Express API, Supabase Authentication, PostgreSQL role-based authorization, inventory and service workflows, financial document intake, AI-assisted extraction, review, costing, payments, and reporting.
 
-The current implementation includes login, logout, session restoration, protected routes, API token verification, Admin/Employee permissions, inventory management APIs, auditable stock movements, and transactional service workflows. It does not yet include inventory or service screens, financial revenue/profit reporting, PDF processing, OCR, RAG, AI assistance, or Docker deployment. Vehicle sales and multi-branch management remain outside the confirmed scope.
+The implementation includes login and protected routes, Admin/Employee permissions, inventory and service screens, auditable stock movements, PDF/XLSX/XLS document upload, OCR and text extraction hooks, structured extraction review, manual financial entry, GST validation, purchase costs, FIFO cost allocation, and financial analytics. Vehicle sales and multi-branch management remain outside the confirmed scope.
 
 ## Technology
 
@@ -25,7 +25,7 @@ supabase/
   migrations/          PostgreSQL schema, role, permission, and RLS migrations
   seed/                Reserved for non-sensitive development seed data
 services/
-  document-processing/ Reserved for future Python PDF/OCR processing
+  document-processing/ Python PDF/OCR/XLS processing worker
 infra/
   docker/              Reserved for future deployment configuration
 docs/                  Project documentation
@@ -48,7 +48,7 @@ Copy-Item .env.example .env
 
 Set the four Supabase variables in `.env`: the `VITE_` URL/key for browser Auth, and the server-side URL/publishable key for Express token verification and user-scoped database queries. The publishable key is intended for client use; do not add a Supabase secret or `service_role` key to frontend variables.
 
-Apply `supabase/migrations/20261212000100_auth_rbac.sql` and then `supabase/migrations/20261213000100_inventory_service.sql` in the Supabase SQL Editor, then follow [the authentication setup guide](docs/authentication-and-authorization.md) to disable public signups and promote the first invited account to Admin. The auth migration provisions every new Auth user as Employee by default. Migrations are not applied automatically by the app.
+Apply the migrations in timestamp order from `supabase/migrations/` in the Supabase SQL Editor, then follow [the authentication setup guide](docs/authentication-and-authorization.md) to disable public signups and promote the first invited account to Admin. The auth migration provisions every new Auth user as Employee by default. Migrations are not applied automatically by the app.
 
 Install workspace dependencies:
 
@@ -67,6 +67,16 @@ Start the web app in another terminal:
 ```powershell
 npm run dev:web
 ```
+
+Install the document worker requirements and create a worker-only environment file. Do not copy the worker service-role key into the API's `.env`:
+
+```powershell
+pip install -r services/document-processing/requirements.txt
+Copy-Item .env.worker.example .env.worker
+npm run worker:documents
+```
+
+The worker extracts text/tables locally and uses the configured OpenAI-compatible provider to classify and structure document data. If AI settings are missing, uploaded files remain private and the staff receipt reports that manual entry is needed; no values are fabricated.
 
 Open <http://127.0.0.1:5173/login>. The frontend restores the Supabase session and calls the protected `/api/auth/me` endpoint through Vite's `/api` development proxy. The API health endpoint remains available at <http://127.0.0.1:3001/api/health>.
 

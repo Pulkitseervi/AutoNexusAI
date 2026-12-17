@@ -14,6 +14,8 @@
   "scripts": {
     "dev:web": "npm run dev --workspace=@autonexus/web",
     "dev:api": "npm run dev --workspace=@autonexus/api",
+    "worker:documents": "python services/document-processing/worker.py",
+    "test:worker": "python -m unittest discover -s services/document-processing -p \"test_*.py\"",
     "build": "npm run build --workspace=@autonexus/web",
     "start:api": "npm run start --workspace=@autonexus/api"
   },

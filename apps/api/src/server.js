@@ -2,8 +2,9 @@ import dotenv from "dotenv";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const rootEnvironmentFile = fileURLToPath(new URL("../../../.env", import.meta.url));
-dotenv.config({ path: resolve(rootEnvironmentFile) });
+const rootDirectory = fileURLToPath(new URL("../../../", import.meta.url));
+dotenv.config({ path: resolve(rootDirectory, ".env.local") });
+dotenv.config({ path: resolve(rootDirectory, ".env") });
 
 const { default: app } = await import("./app.js");
 const port = Number(process.env.PORT || 3001);
